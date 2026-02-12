@@ -43,6 +43,10 @@ const schema = yup.object({
     .number()
     .positive("Must be positive")
     .required("Selling price is required"),
+  stockLimit: yup
+    .number()
+    .min(0, "Must be at least 0")
+    .required("Stock limit is required"),
   imageUrl: yup.string().url("Must be a valid URL").notRequired().default(""),
 });
 
@@ -119,6 +123,7 @@ export function InventoryScreen() {
       color: "",
       costPrice: 0,
       sellingPrice: 0,
+      stockLimit: 0,
       imageUrl: "",
     });
     setShowModal(true);
@@ -134,6 +139,7 @@ export function InventoryScreen() {
     setValue("color", bike.color);
     setValue("costPrice", bike.costPrice);
     setValue("sellingPrice", bike.sellingPrice);
+    setValue("stockLimit", bike.stockLimit);
     setValue("imageUrl", bike.imageUrl || "");
     setShowModal(true);
   };
@@ -463,6 +469,13 @@ export function InventoryScreen() {
             />
           </div>
           <Input
+            label="Stock Limit"
+            type="number"
+            placeholder="e.g. 5"
+            {...register("stockLimit")}
+            error={errors.stockLimit?.message}
+          />
+          <Input
             label="Image URL (optional)"
             placeholder="https://example.com/bike-image.jpg"
             {...register("imageUrl")}
@@ -529,6 +542,7 @@ export function InventoryScreen() {
                 ["Branch", branchName(viewBikeData.branch)],
                 ["Cost Price", formatCurrency(viewBikeData.costPrice)],
                 ["Selling Price", formatCurrency(viewBikeData.sellingPrice)],
+                ["Stock Limit", viewBikeData.stockLimit.toString()],
                 ["Added", formatDate(viewBikeData.addedAt)],
                 ...(viewBikeData.soldAt
                   ? [["Sold On", formatDate(viewBikeData.soldAt)]]
